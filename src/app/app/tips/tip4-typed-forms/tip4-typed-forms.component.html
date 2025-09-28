@@ -1,0 +1,120 @@
+<div class="max-w-4xl mx-auto p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-8">
+  <header>
+    <h2 class="text-lg font-semibold text-slate-800">Reset to Initial vs Clearing with <code>nonNullable</code></h2>
+    <p class="text-sm text-slate-600">شاهد الفرق بين تحكّم يقبل null وآخر nonNullable عند استخدام <code>reset()</code>.</p>
+  </header>
+
+  <!-- مقارنة سريعة -->
+  <section class="grid md:grid-cols-2 gap-6">
+    <!-- Nullable -->
+    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50 space-y-3">
+      <h3 class="font-medium text-slate-800">Nullable control (default)</h3>
+      <input
+        type="text"
+        [formControl]="nameNullable"
+        placeholder="Type something…"
+        class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+
+      <div class="text-xs text-slate-600">
+        value:
+        <code class="px-1 py-0.5 rounded bg-white border">{{ nameNullable.value === null ? 'null' : nameNullable.value }}</code>
+        <span class="ml-2 inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium ring-1"
+              [ngClass]="{
+                'bg-emerald-50 text-emerald-700 ring-emerald-200': nameNullable.valid,
+                'bg-rose-50 text-rose-700 ring-rose-200': nameNullable.invalid
+              }">
+          {{ nameNullable.status }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="typeSomethingNullable()">Set 'Bob'</button>
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="clearBoth()">Clear</button>
+        <button type="button" class="rounded-lg bg-slate-800 text-white px-3 py-1.5 text-sm hover:opacity-90" (click)="resetBoth()">reset()</button>
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="rebaseBothToCurrent()">reset(value)=baseline</button>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        هنا <code>reset()</code> يجعل القيمة <strong>null</strong> لأن التحكّم يقبل null.
+      </p>
+    </div>
+
+    <!-- NonNullable -->
+    <div class="rounded-xl border border-slate-200 p-5 bg-slate-50 space-y-3">
+      <h3 class="font-medium text-slate-800">NonNullable control</h3>
+      <input
+        type="text"
+        [formControl]="nameNonNullable"
+        placeholder="Type something…"
+        class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+
+      <div class="text-xs text-slate-600">
+        value:
+        <code class="px-1 py-0.5 rounded bg-white border">{{ nameNonNullable.value }}</code>
+        <span class="ml-2 inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium ring-1"
+              [ngClass]="{
+                'bg-emerald-50 text-emerald-700 ring-emerald-200': nameNonNullable.valid,
+                'bg-rose-50 text-rose-700 ring-rose-200': nameNonNullable.invalid
+              }">
+          {{ nameNonNullable.status }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="typeSomethingNonNullable()">Set 'Bob'</button>
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="clearBoth()">Clear ('')</button>
+        <button type="button" class="rounded-lg bg-slate-800 text-white px-3 py-1.5 text-sm hover:opacity-90" (click)="resetBoth()">reset()</button>
+        <button type="button" class="rounded-lg border px-3 py-1.5 text-sm hover:bg-white" (click)="rebaseBothToCurrent()">reset(value)=baseline</button>
+      </div>
+
+      <p class="text-xs text-slate-500">
+        هنا <code>reset()</code> يعيد القيمة الابتدائية <strong>'Alice'</strong> لأن التحكّم أنشئ بـ <code>nonNullable: true</code>.
+      </p>
+    </div>
+  </section>
+
+  <!-- مثال واقعي: تعديل ملف شخصي -->
+  <section class="rounded-2xl border border-slate-200 p-6 space-y-4">
+    <h3 class="font-medium text-slate-800">Real-world: Edit Profile</h3>
+
+    <form [formGroup]="profile" class="grid md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Name</label>
+        <input type="text" formControlName="name"
+               class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Email</label>
+        <input type="email" formControlName="email"
+               class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Country</label>
+        <select formControlName="country"
+                class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500">
+          @for (c of countries; track c.code) {
+            <option [value]="c.code">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+    </form>
+
+    <div class="text-xs text-slate-600">
+      current (model): <code class="px-1 py-0.5 rounded bg-white border">{{ profile.value | json }}</code>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="rounded-lg bg-indigo-600 text-white px-4 py-2 text-sm hover:bg-indigo-700" (click)="resetProfileToInitial()">
+        Reset to initial (loaded)
+      </button>
+      <button type="button" class="rounded-lg border px-4 py-2 text-sm hover:bg-white" (click)="rebaseProfileToCurrent()">
+        Save current as new baseline
+      </button>
+    </div>
+
+    <p class="text-xs text-slate-500">
+      في وضع “تعديل”، زر <em>Reset to initial</em> يعيد القيم كما جلبناها من الخادم أول مرة.
+      أما <em>Save current as new baseline</em> فيجعل القيم الحالية هي القيمة الابتدائية الجديدة التي سيعود إليها <code>reset()</code> لاحقًا.
+    </p>
+  </section>
+</div>

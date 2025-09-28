@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <title>FiveTipsOnUsingAngularFormcontrol</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+       <script>
+      tailwind = {};
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: { brand: '#0ea5e9' }
+          }
+        },
+        // If you build classes dynamically with [ngClass], safelist them:
+        // safelist: ['bg-red-500', { pattern: /^bg-(red|green|blue)-(500|600)$/ }]
+        // To avoid base reset conflicts with other UI libs:
+        // corePlugins: { preflight: false }
+      };
+    </script>
+
+    <!-- Tailwind CDN (with optional plugins) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+ 
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<div class="max-w-4xl mx-auto p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-8">
+
+  <header class="space-y-1">
+    <h2 class="text-lg font-semibold text-slate-800">updateOn Deep Dive</h2>
+    <p class="text-slate-600 text-sm">قارن بين <code>change</code> و <code>blur</code> و <code>submit</code> عمليًا.</p>
+  </header>
+
+  <!-- 1) change -->
+  <section class="rounded-xl border border-slate-200 p-5 bg-slate-50 space-y-3">
+    <h3 class="font-medium text-slate-800">1) updateOn: <code>change</code> (فوري)</h3>
+
+    <label class="block text-sm font-medium text-slate-700">Email <span class="text-red-500">*</span></label>
+    <input
+      type="email"
+      [formControl]="emailChange"
+      placeholder="name@example.com"
+      class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm
+             focus:ring focus:ring-indigo-200 focus:border-indigo-500"
+             [ngClass]="{
+               'border-red-400': emailChange.invalid && emailChange.touched,
+               'border-slate-300': !(emailChange.invalid && emailChange.touched)
+             }"
+    />
+
+    <div class="text-xs text-slate-600">
+      value: <code class="px-1 py-0.5 rounded bg-white border">{{ emailChange.value || '—' }}</code>
+      <span class="ml-2" [class]="statusChip(emailChange.status)">{{ emailChange.status }}</span>
+    </div>
+    <div class="text-xs text-rose-600" *ngIf="emailChange.invalid && emailChange.touched">Invalid email or required.</div>
+    <p class="text-xs text-slate-500">← يتغير كل شيء فورًا أثناء الكتابة.</p>
+  </section>
+
+  <!-- 2) blur -->
+  <section class="rounded-xl border border-slate-200 p-5 bg-slate-50 space-y-3">
+    <h3 class="font-medium text-slate-800">2) updateOn: <code>blur</code> (بعد الخروج من الحقل)</h3>
+
+    <label class="block text-sm font-medium text-slate-700">Username (async unique) <span class="text-red-500">*</span></label>
+<input
+  type="text"
+  [formControl]="usernameBlur"
+  placeholder="at least 3 chars — e.g. johndoe"
+  class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm
+         focus:ring focus:ring-indigo-200 focus:border-indigo-500"
+  [ngClass]="{
+    'border-amber-400': usernameBlur.pending,
+    'border-red-400': usernameBlur.invalid && usernameBlur.touched && !usernameBlur.pending,
+    'border-slate-300': (!usernameBlur.pending && !(usernameBlur.invalid && usernameBlur.touched))
+  }"
+/>
+
+
+    <div class="text-xs text-slate-600">
+      value: <code class="px-1 py-0.5 rounded bg-white border">{{ usernameBlur.value || '—' }}</code>
+      <span class="ml-2" [class]="statusChip(usernameBlur.status)">{{ usernameBlur.status }}</span>
+    </div>
+
+    <ul class="text-xs space-y-0.5">
+      <li class="text-amber-700" *ngIf="usernameBlur.pending">⏳ checking availability…</li>
+      <li class="text-rose-600" *ngIf="usernameBlur.errors?.['required'] && usernameBlur.touched">Required.</li>
+      <li class="text-rose-600" *ngIf="usernameBlur.errors?.['minlength'] && usernameBlur.touched">Min length is 3.</li>
+      <li class="text-rose-600" *ngIf="usernameBlur.errors?.['notUnique'] && usernameBlur.touched">This username is taken.</li>
+    </ul>
+
+    <p class="text-xs text-slate-500">← لن تتحدث القيمة/التحقق حتى <strong>blur</strong>. بعدها قد ترى <code>PENDING</code> لثوانٍ بسبب الـ Async Validator.</p>
+  </section>
+
+  <!-- 3) submit -->
+  <section class="rounded-xl border border-slate-200 p-5 bg-slate-50 space-y-3">
+    <h3 class="font-medium text-slate-800">3) updateOn: <code>submit</code> (عند إرسال النموذج)</h3>
+
+    <form [formGroup]="addressSubmit" (ngSubmit)="submitAddress()" novalidate class="space-y-3">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">City <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="city"
+               class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">ZIP <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="zip"
+               class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:ring focus:ring-indigo-200 focus:border-indigo-500" />
+      </div>
+
+    <div class="text-xs text-slate-600">
+  form value (Angular model):
+  <code class="px-1 py-0.5 rounded bg-white border">{{ addressSubmit.value | json }}</code>
+  <span class="ml-2" [class]="statusChip(addressSubmit.status)">{{ addressSubmit.status }}</span>
+</div>
+
+
+      <button type="submit"
+              class="rounded-lg bg-indigo-600 text-white text-sm px-4 py-2 shadow-sm hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-400">
+        Submit
+      </button>
+
+      <p class="text-xs text-slate-500">
+        ← ستلاحظ أن <code>addressSubmit.value</code> لا يتحدّث أثناء الكتابة،
+        بل عند الإرسال فقط (ويُعاد حساب التحقق وقتها).
+      </p>
+    </form>
+  </section>
+</div>

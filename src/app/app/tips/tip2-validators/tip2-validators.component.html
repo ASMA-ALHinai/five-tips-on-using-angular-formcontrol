@@ -1,0 +1,111 @@
+<div class="max-w-3xl mx-auto p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-6">
+
+  <!-- Header -->
+  <header>
+    <h2 class="text-lg font-semibold text-slate-800">Country Control (State Playground)</h2>
+    <p class="text-slate-600 text-sm">
+      Live states: <code>pristine</code>/<code>dirty</code>/<code>touched</code>/<code>untouched</code>/<code>valid</code>/<code>invalid</code>/<code>pending</code>/<code>disabled</code>
+    </p>
+  </header>
+
+  <!-- Select field -->
+  <div class="space-y-2">
+    <label for="country" class="block text-sm font-medium text-slate-700">
+      Choose a country <span class="text-red-500">*</span>
+    </label>
+
+    <select
+      id="country"
+      [formControl]="countryControl"
+      class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition
+             focus:ring focus:ring-indigo-200 focus:border-indigo-500"
+      [ngClass]="{
+        'border-red-400': countryControl.invalid && countryControl.touched,
+        'border-indigo-400': countryControl.dirty && !(countryControl.invalid && countryControl.touched),
+        'border-slate-300': countryControl.pristine && !countryControl.touched
+      }"
+    >
+      <option value="">-- Select --</option>
+      @for (c of countries; track c.code) {
+        <option [value]="c.code">{{ c.name }}</option>
+      }
+    </select>
+
+    @if (countryControl.invalid && countryControl.touched) {
+      <p class="mt-1 text-xs text-red-600">⚠️ Country is required.</p>
+    }
+  </div>
+
+  <!-- Selected info -->
+  @if (selected) {
+    <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+      <span class="text-xl">{{ selected.flag }}</span>
+      <div class="flex items-center gap-2">
+        <span class="font-medium">{{ selected.name }}</span>
+        <span class="text-slate-400">·</span>
+        <span>Code: <code class="px-1 py-0.5 rounded bg-white border">{{ selected.code }}</code></span>
+        <span class="text-slate-400">·</span>
+        <span>📞 Dial: <strong>{{ selected.dial }}</strong></span>
+      </div>
+    </div>
+  }
+
+  <!-- State badges -->
+  <section class="grid sm:grid-cols-3 md:grid-cols-4 gap-2">
+    <span [class]="badge(countryControl.pristine)">pristine</span>
+    <span [class]="badge(countryControl.dirty)">dirty</span>
+    <span [class]="badge(countryControl.touched)">touched</span>
+    <span [class]="badge(countryControl.untouched)">untouched</span>
+    <span [class]="badge(countryControl.valid)">valid</span>
+    <span [class]="badge(countryControl.invalid, true)">invalid</span>
+    <span [class]="badge(countryControl.pending)">pending</span>
+    <span [class]="badge(countryControl.disabled)">disabled</span>
+  </section>
+
+  <!-- Overall status -->
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="font-medium">status:</span>
+      <span class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-semibold ring-1"
+            [ngClass]="{
+              'bg-emerald-50 text-emerald-700 ring-emerald-200': countryControl.status === 'VALID',
+              'bg-rose-50 text-rose-700 ring-rose-200': countryControl.status === 'INVALID',
+              'bg-amber-50 text-amber-700 ring-amber-200': countryControl.status === 'PENDING',
+              'bg-slate-50 text-slate-700 ring-slate-200': countryControl.status === 'DISABLED'
+            }">
+        {{ countryControl.status }}
+      </span>
+    </div>
+    <div class="mt-2 text-xs text-slate-600">
+      <strong>value:</strong>
+      <code class="px-1 py-0.5 rounded bg-white border">{{ countryControl.value || '—' }}</code>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="rounded-lg bg-indigo-600 text-white text-sm px-3 py-2 hover:bg-indigo-700 transition"
+            [disabled]="countryControl.invalid"
+            (click)="submit()">
+      Submit
+    </button>
+
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="markTouched()">Mark touched</button>
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="markUntouched()">Mark untouched</button>
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="markPristine()">Mark pristine</button>
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="resetCountry()">Reset</button>
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="set('OM')">Set Oman</button>
+    <button type="button" class="rounded-lg border border-slate-300 text-sm px-3 py-2 hover:bg-slate-100" (click)="set('AE')">Set UAE</button>
+    <button type="button" class="rounded-lg bg-slate-800 text-white text-sm px-3 py-2 hover:opacity-90" (click)="toggleDisabled()">Toggle disabled</button>
+  </div>
+
+  <!-- Tips -->
+  <aside class="text-xs text-slate-500">
+    <ul class="list-disc pl-5 space-y-1">
+      <li><strong>pristine</strong> ➜ becomes <em>dirty</em> on the first change.</li>
+      <li><strong>touched</strong> ➜ set after blur; otherwise it’s <em>untouched</em>.</li>
+      <li><strong>valid/invalid</strong> ➜ driven by <code>Validators</code> (here: <code>required</code>).</li>
+      <li><code>reset()</code>, <code>markAsTouched()</code>, <code>markAsPristine()</code> let you control states manually.</li>
+    </ul>
+  </aside>
+</div>

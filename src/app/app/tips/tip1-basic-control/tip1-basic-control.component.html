@@ -1,0 +1,48 @@
+<div class="max-w-3xl mx-auto p-6 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-6">
+
+  <!-- Label + Select -->
+  <div>
+    <label for="country" class="block text-sm font-medium text-slate-700 mb-1">
+      Choose a country <span class="text-red-500">*</span>
+    </label>
+    <select 
+      id="country"
+      [formControl]="countryControl"
+      class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm
+             shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50
+             transition"
+    >
+      <option value="">-- Select --</option>
+      <option value="OM">Oman</option>
+      <option value="AE">UAE</option>
+      <option value="SA">Saudi Arabia</option>
+      <option value="EG">Egypt</option>
+    </select>
+
+    <!-- Show validation error -->
+    @if (countryControl.invalid && countryControl.touched) {
+      <p class="mt-1 text-xs text-red-600">⚠️ Country is required.</p>
+    }
+
+
+  </div>
+
+  <!-- Show dynamic phone code -->
+  @if (countryControl.value) {
+    <div class="flex items-center gap-2 text-sm text-slate-700 bg-slate-50 border border-slate-200 
+                rounded-lg px-3 py-2">
+      <span class="text-indigo-600">📞</span> 
+      Phone code: <strong>{{ phoneCode }}</strong>
+    </div>
+  }
+
+<button
+  type="button"
+  class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-white text-sm font-medium
+         shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 
+         focus:ring-offset-1 transition"
+  (click)="onSubmit()"
+>
+  Submit
+</button>
+</div>
